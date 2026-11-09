@@ -118,6 +118,13 @@ forbidden admin registration, secure PKCE cookies, auth route aliases and public
 policy pages. Reports: `.cache/google-production-http-verification.json` and
 `.cache/google-production-browser-verification.json`.
 
+After testing, the temporary production QA identity link was removed with strict
+QA name/role/project checks and an audit record. The owner's Google identity is
+therefore available for explicit linking to their real account. Existing-email
+users must sign in with their password and choose Sessions → Link Google first;
+new Google users with no matching local email can register normally. Cleanup
+report: `.cache/google-production-qa-cleanup.json`. QA sessions were signed out.
+
 After rollout, the isolated Cloudflare clone passed 47 ownership/assignment/audit
 checks and 16 content/grading checks again (all three types scored 10; 408 image
 assets available). Real canonical AI tutoring also completed with Sonnet:
