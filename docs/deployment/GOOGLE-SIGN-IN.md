@@ -87,10 +87,21 @@ No production migration has been applied. State-table grants intentionally allow
 the trusted backend role to perform pre-login identity lookup; end-user access
 still goes through authenticated ownership checks and no Data API role is granted.
 
-Remaining: clean image build and clone deployment, real Google browser flow,
-compatible production migration/privilege check and rollout, consent publishing
-readiness and canonical regression. Do not expose Google login to ordinary users
-while the OAuth app remains restricted to test users.
+QA rollout on 2026-11-09: commit `d7a3cf4`, candidate Worker version
+`95022b0f-e4d4-4926-bc7e-c3826baa3c9b`, container manifest
+`sha256:32b434865307196a168eda6bda49fef6931e61d3bc3b13dbd817be8f1e1b36b3`.
+The real Google flow rejected an existing-email collision, then linked Google
+through an authenticated synthetic QA student session. Subsequent Google login,
+page reload, logout and reload after logout passed; the student role was retained.
+An existing QA teacher session also survived the deployment. Full verify passed
+again: 56 frontend tests and 242 API tests, including the additional session
+revocation race check. Report: `.cache/google-live-qa-verification.json`.
+
+The owner approved the public privacy/terms text in
+`GOOGLE-PRIVACY-NOTICE-DRAFT.md` before publication. Remaining: public policy asset
+rollout, consent publishing readiness, compatible production migration/privilege
+check and rollout, and canonical regression. Do not expose Google login to
+ordinary users while the OAuth app remains restricted to test users.
 
 Test browser state mismatch/expiry/replay, rejected issuer/audience/nonce/subject,
 unverified email, duplicate identity, email collision without auto-link, explicit
