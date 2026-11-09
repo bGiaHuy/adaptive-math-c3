@@ -1,11 +1,11 @@
 # Google sign-in for canonical Cloudflare C3
 
-Status: implementation passes local verification; not deployed/enabled yet.
+Status: deployed and enabled on canonical Cloudflare; real Google login verified.
 Canonical origin: https://adaptive-math-c3.adaptive-learning-c3.workers.dev
 
 ## Google Cloud configuration
 
-Use the user's existing project and a Web application OAuth client. Proposed
+Use the user's existing project and a Web application OAuth client. Registered
 server callback (must match exactly in Google and the server configuration):
 
 `https://adaptive-math-c3.adaptive-learning-c3.workers.dev/api/v1/auth/google/callback`
@@ -21,8 +21,9 @@ Project `gen-lang-client-0244530142` (`brandify`), owner account
 `buigiahuy092007@gmail.com`, was found through the installed Google Cloud CLI.
 The user separately approved Google Cloud terms and Google API Services User
 Data Policy at the respective UI steps. No billing/trial was enabled. The new
-OAuth app is `Adaptive Math C3`, Web client `Adaptive Math C3 Web`, in Testing
-mode with the owner as a test user. The existing Gemini API key was not read or
+OAuth app is `Adaptive Math C3`, Web client `Adaptive Math C3 Web`. It was first
+tested with the owner, then published to Production with explicit action-time
+approval. The existing Gemini API key was not read or
 changed. No previous OAuth clients existed in this project.
 
 Client secret is protected by Windows administrator/SYSTEM ACL in Git-ignored
@@ -83,7 +84,10 @@ The migration was rehearsed on preview project `otpekgrqjnzjecieiqra`: existing
 rolled-back transaction, direct `anon` and `authenticated` access denied.
 Connection used the CA from the dashboard's Download certificate link and full
 TLS verification. Report: `.cache/google-preview-migration-verification.json`.
-No production migration has been applied. State-table grants intentionally allow
+The same additive migration subsequently passed on production, preserving all
+17 existing users. Runtime CRUD was checked in a rolled-back transaction and
+both public Data API roles were denied. Report:
+`.cache/google-production-migration-verification.json`. Identity-table grants allow
 the trusted backend role to perform pre-login identity lookup; end-user access
 still goes through authenticated ownership checks and no Data API role is granted.
 
@@ -98,10 +102,36 @@ again: 56 frontend tests and 242 API tests, including the additional session
 revocation race check. Report: `.cache/google-live-qa-verification.json`.
 
 The owner approved the public privacy/terms text in
-`GOOGLE-PRIVACY-NOTICE-DRAFT.md` before publication. Remaining: public policy asset
-rollout, consent publishing readiness, compatible production migration/privilege
-check and rollout, and canonical regression. Do not expose Google login to
-ordinary users while the OAuth app remains restricted to test users.
+`GOOGLE-PRIVACY-NOTICE-DRAFT.md` before publication. Public `/privacy` and `/terms`
+pages are linked from Google consent. Google publishing status is In production.
+
+Canonical release: `015c8a1d-7b17-451e-9930-f2d0bc88d815`, API generation
+`google-release-d7a3cf4`, container manifest
+`sha256:f09b15d1fa189b13dac45466df617af6985c2ed45d7cebbb8b7fc8c10ea4e88b`.
+The exact pruned image first passed seven localhost API checks against the clone.
+On canonical production, the previous QA session survived rollout; explicit
+Google linking, fresh Google login, reload, logout/reload and password login with
+the existing Turnstile integration passed. Only a synthetic QA student was linked;
+no existing owner account was silently merged or relinked. Twelve additional
+HTTP checks cover callback errors/no-referrer/no-store, authenticated link/status,
+forbidden admin registration, secure PKCE cookies, auth route aliases and public
+policy pages. Reports: `.cache/google-production-http-verification.json` and
+`.cache/google-production-browser-verification.json`.
+
+After rollout, the isolated Cloudflare clone passed 47 ownership/assignment/audit
+checks and 16 content/grading checks again (all three types scored 10; 408 image
+assets available). Real canonical AI tutoring also completed with Sonnet:
+333 input tokens, 11 output tokens, USD 0.008148. Reports:
+`.cache/google-release-regression.json`, `.cache/google-release-content.json`,
+`.cache/google-production-ai-verification.json`. Destructive assignment/regrade
+regression was performed on the clone, not on live teachers' assignments.
+
+Rollback target immediately before Google API rollout is Worker version
+`e0edfd7d-ce7c-4eac-8a2c-2431b79290a1`. Reverting the application version retains
+the additive identity table and all new user/session writes; do not restore an old
+database over live data. The older API ignores the table and its missing Google
+configuration endpoint hides the button. Keep Google identity data for a forward
+fix. Do not delete the OAuth client or change session secrets as part of rollback.
 
 Test browser state mismatch/expiry/replay, rejected issuer/audience/nonce/subject,
 unverified email, duplicate identity, email collision without auto-link, explicit

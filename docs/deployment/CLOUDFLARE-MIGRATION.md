@@ -360,6 +360,61 @@ own reconciliation if a database move is selected. Keep original Vercel, Render
 and Supabase available. A clone containing QA data must never be promoted as an
 unreconciled replacement for the live database.
 
+## Verified canonical rollout — 2026-11-09
+
+This section supersedes earlier pending canonical/promotion notes. The chosen
+public application is https://adaptive-math-c3.adaptive-learning-c3.workers.dev.
+React/Vite assets and the NestJS/Prisma API now run on Cloudflare Workers and
+Containers. PostgreSQL remains production Supabase `ulsucorhoygypetcfgxa`; the
+isolated candidate remains on `otpekgrqjnzjecieiqra` and is not a replacement
+database. No D1 conversion or production data import was performed. Old Vercel,
+Render and Supabase services remain available.
+
+Current canonical Worker version: `015c8a1d-7b17-451e-9930-f2d0bc88d815`.
+Google auth rollout and rollback evidence are in `GOOGLE-SIGN-IN.md`. The real
+canonical QA session survived the API generation change; Google login/reload/
+logout and existing password login passed. The canonical AI reply was verified
+against a completed request in the original production PostgreSQL ledger.
+The global AI budget settings and session secret were not changed: saved Render
+and canonical runtime settings both retain Sonnet, input/output prices 21/105
+USD per million tokens and unlimited per-user USD allowance; unset global budget
+variables retain the same code defaults (5/day, 30/month, 90 lifetime USD).
+No signing-secret rotation is required for this migration.
+
+Fresh pre-Google production backup:
+`.cache/private-backups/c3-google-preflight-2026-11-09/` (Git ignored, private
+Windows ACL). Full source archive: 103 tables, 2,485 rows; public application
+subset: 31 tables, 955 rows. Storage still has zero buckets/objects. Dump SHA256:
+`71f1381d088142dabcd7cca7b6db447d2b710c941be38afd433a46a75386b1e0`.
+Strict certificate-verified TLS was used for both manifest and pg_dump.
+Restore to a new database in the existing no-network Supabase PostgreSQL 17.11
+container passed all 103 table row-content checksums, 114 foreign-key definitions,
+exact sequences and zero orphan rows; 31 policies were restored. The earlier
+backup with separate owner/ACL inventory remains intact. Owner/LOGIN activation
+and hosted platform services are outside the isolated database restore rehearsal.
+The additional identity migration was applied only after successful verification;
+17 users were unchanged, runtime CRUD rolled back and public roles were denied.
+
+Final checks: full repo verify (56 frontend tests, 242 API tests, lint, format,
+architecture, typecheck and builds), 13 Cloudflare route/security tests, 47 live
+clone role/ownership/assignment/regrade/audit checks and 16 live clone content/
+grading checks all passed. All three question types scored 10 in the clone;
+source bank and other assignments stayed unchanged. Twelve canonical HTTP checks
+and real Google/password browser flows passed. Synthetic mutation scenarios were
+kept in the clone; canonical verification did not alter live teachers' papers.
+
+HTTPS, HSTS, static asset caching, API no-store, edge auth/AI rate controls,
+Turnstile and image optimization remain enabled. Zone WAF Managed Rules and
+Super Bot Fight Mode still require a customer-owned Cloudflare zone; none was
+purchased or enabled. Backups are local, with no off-machine copy or PITR claim.
+
+Because both production frontends use the original PostgreSQL database, writes
+made during rollout need no delta reimport. Roll back the application version
+instead of overwriting the database with a snapshot. Preserve additive identity
+records and newer user/session/assignment writes. Keep the legacy services until
+the owner explicitly authorizes retirement. Always direct users to the canonical
+URL; candidate/preview workers contain QA data.
+
 ## Official references
 
 - https://developers.cloudflare.com/containers/
