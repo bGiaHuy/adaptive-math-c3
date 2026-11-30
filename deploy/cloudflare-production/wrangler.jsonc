@@ -7,7 +7,7 @@
   "workers_dev": true,
   "vars": {
     "EDGE_SECURITY_ENABLED": "true",
-    "API_INSTANCE_KEY": "google-release-d7a3cf4",
+    "API_INSTANCE_KEY": "deepseek-release-v1",
     "IMAGE_OPTIMIZATION_ENABLED": "true",
     "TURNSTILE_ENABLED": "true",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAF5w55TWqVSwSJ9z",

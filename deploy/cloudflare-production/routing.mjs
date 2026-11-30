@@ -33,7 +33,20 @@ export async function route(request, env, ctx) {
 
 export function containerEnvironment(env) {
   const configured = JSON.parse(env.APP_ENV_JSON || '{}');
-  for (const key of ['GOOGLE_AUTH_ENABLED', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REDIRECT_URI']) {
+  for (const key of [
+    'GOOGLE_AUTH_ENABLED',
+    'GOOGLE_CLIENT_ID',
+    'GOOGLE_CLIENT_SECRET',
+    'GOOGLE_REDIRECT_URI',
+    'AI_ENABLED',
+    'AI_PROVIDER',
+    'AI_MODEL',
+    'AI_BASE_URL',
+    'AI_THINKING',
+    'AI_INPUT_USD_PER_MILLION',
+    'AI_OUTPUT_USD_PER_MILLION',
+    'DEEPSEEK_API_KEY',
+  ]) {
     if (typeof env[key] === 'string') configured[key] = env[key];
   }
   for (const [key, value] of Object.entries(configured)) {

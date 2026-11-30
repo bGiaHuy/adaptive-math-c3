@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { verifyChallenge } from '../challenge.mjs';
 import { edgeLimit, apiResponse } from '../security.mjs';
+import { containerEnvironment } from '../routing.mjs';
 
 const base = 'https://adaptive-math-c3.adaptive-learning-c3.workers.dev';
 for (const path of ['/api/v1/auth/login', '/api/v1/auth/login/', '/api/v1/AUTH/LOGIN?x=1', '/API/v1/auth/login']) {
@@ -44,4 +45,24 @@ test('Google start/link use auth limits and callback keeps its no-referrer polic
   assert.equal(forwarded.headers.get('referrer-policy'), 'no-referrer');
   assert.equal(forwarded.headers.get('set-cookie'), source.headers.get('set-cookie'));
   assert.equal(forwarded.body, source.body);
+});
+
+test('containerEnvironment forwards explicit AI/DeepSeek secrets without mutating APP_ENV_JSON', () => {
+  const result = containerEnvironment({
+    APP_ENV_JSON: JSON.stringify({
+      DATABASE_URL: 'postgresql://user:pass@host:5432/db',
+      SESSION_SECRET: 'secret-value-at-least-32-chars-long',
+      SESSION_COOKIE_NAME: '__Host-am_session',
+      WEB_URL: 'https://adaptive-math-c3.adaptive-learning-c3.workers.dev',
+      AI_PROVIDER: 'anthropic',
+    }),
+    AI_ENABLED: 'true',
+    AI_PROVIDER: 'deepseek',
+    AI_MODEL: 'deepseek-flash',
+    DEEPSEEK_API_KEY: 'sk-deepseek-fixture',
+  });
+  assert.equal(result.AI_ENABLED, 'true');
+  assert.equal(result.AI_PROVIDER, 'deepseek');
+  assert.equal(result.AI_MODEL, 'deepseek-flash');
+  assert.equal(result.DEEPSEEK_API_KEY, 'sk-deepseek-fixture');
 });

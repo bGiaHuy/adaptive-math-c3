@@ -2,7 +2,7 @@ import { requireTeacherCounts } from './teacher-paper';
 import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { createHmac } from 'crypto';
 import { AiBudgetService } from '../ai/ai-budget.service';
-import { aiConfig, mwapiToken } from '../ai/ai.config';
+import { aiConfig, aiRequestBody, aiRequestHeaders } from '../ai/ai.config';
 import { validateQuestion, QUESTION_TYPES } from '../question/math-question';
 import { plainToInstance } from 'class-transformer';
 import { CustomQuestionDto } from './dto/create-assignment.dto';
@@ -141,7 +141,7 @@ export class ExamAiService {
     const reservation = await this.budget.reserve({userId, ipHash: createHmac('sha256', process.env.SESSION_SECRET).update(ip || '').digest('hex'), task:'TEACHER_EXAM', model:config.model, reservedUsd:((Buffer.byteLength(system + matrixInstructions + message) + 2000)*config.prices.input + max_tokens*config.prices.output)/1e6});
     let payload: any;
     try {
-      const response = await fetch(config.endpoint, {method:'POST', headers:{'Content-Type':'application/json','anthropic-version':'2023-06-01', ...(config.provider === 'mwapi' ? {Authorization:`Bearer ${mwapiToken()}`} : {'x-api-key':process.env.ANTHROPIC_API_KEY.trim()})}, body:JSON.stringify({model:config.model,max_tokens,stream:true,system:system + '\n' + matrixInstructions,messages:[{role:'user',content:message}]}), signal:AbortSignal.timeout(Math.max(1, deadline - Date.now())),redirect:'error'});
+      const response = await fetch(config.endpoint, {method:'POST', headers:aiRequestHeaders(config), body:JSON.stringify(aiRequestBody(config,{model:config.model,max_tokens,stream:true,system:system + '\n' + matrixInstructions,messages:[{role:'user',content:message}]})), signal:AbortSignal.timeout(Math.max(1, deadline - Date.now())),redirect:'error'});
       if (!response.ok) { await this.budget.fail(reservation.id, [400,401,403,404,413,429].includes(response.status)); throw new Error('rejected'); }
       payload = await readExamResponse(response);
       if (!Number.isInteger(payload?.usage?.input_tokens) || !Number.isInteger(payload?.usage?.output_tokens)) throw new Error('usage');

@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable, ServiceUnavailableE
 import { createHmac, randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AiBudgetService } from '../ai/ai-budget.service';
-import { aiConfig, mwapiToken } from '../ai/ai.config';
+import { aiConfig, aiRequestBody, aiRequestHeaders } from '../ai/ai.config';
 import { buildQuestionData, gradeQuestion, validateAnswer, validateQuestion } from '../question/math-question';
 import { planThptDiagnostic, selectThptDiagnostic, THPT_DIAGNOSTIC_BLUEPRINT_VERSION } from '../question/diagnostic-blueprint';
 import { diagnosticBankWhere } from './diagnostic-bank';
@@ -130,9 +130,8 @@ export class DiagnosticSupplementService {
       uncertain = true;
       let response: Response;
       try {
-        response = await fetch(config.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01',
-          ...(config.provider === 'mwapi' ? { Authorization: `Bearer ${mwapiToken()}` } : { 'x-api-key': process.env.ANTHROPIC_API_KEY.trim() }) },
-          body: JSON.stringify({ model: config.model, max_tokens, system: instructions, messages: [{ role: 'user', content }] }),
+        response = await fetch(config.endpoint, { method: 'POST', headers: aiRequestHeaders(config),
+          body: JSON.stringify(aiRequestBody(config, { model: config.model, max_tokens, system: instructions, messages: [{ role: 'user', content }] })),
           signal: AbortSignal.timeout(Math.max(1, Math.min(config.timeoutMs, deadline - Date.now()))), redirect: 'error' });
       } catch { throw new ServiceUnavailableException({ code: 'DIAGNOSTIC_AI_RETRY', message: 'AI đang phản hồi chậm. Em có thể thử chuẩn bị lại tại đây; thời gian làm bài chưa bắt đầu.' }); }
       if (!response.ok) {
